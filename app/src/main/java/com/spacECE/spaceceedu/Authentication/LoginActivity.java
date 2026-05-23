@@ -23,6 +23,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import java.util.HashMap;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -80,6 +85,24 @@ public class LoginActivity extends AppCompatActivity {
                 logIn(email, password);
             }
         });
+//        b_login.setOnClickListener(new View.OnClickListener() {
+//            @Override
+//            public void onClick(View view) {
+//                b_login.setEnabled(false); // ← Add this
+//
+//                String email = et_email.getText().toString().trim();
+//                String password = et_password.getText().toString().trim();
+//
+//                if (email.isEmpty() || password.isEmpty()) {
+//                    Toast.makeText(LoginActivity.this,
+//                            "Please enter email and password",
+//                            Toast.LENGTH_SHORT).show();
+//                    b_login.setEnabled(true); // ← Re-enable if validation fails
+//                    return;
+//                }
+//                logIn(email, password);
+//            }
+//        });
 
         tv_register.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -136,87 +159,136 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 
-    public void logIn(String email, String password) {
-        String login = "https://hustle-7c68d043.mileswebhosting.com/spacece/spacece_auth/login_action.php";
-        OkHttpClient client = UsefulFunctions.getOkHttpClient();
-        RequestBody fromBody = new FormBody.Builder()
-                .add("email", email)
-                .add("password", password)
-                .add("type", USER)
-                .add("isAPI", "true")
-                .build();
-        Request request = new Request.Builder()
-                .url(login)
-                .post(fromBody)
-                .build();
-        
-        client.newCall(request).enqueue(new Callback() {
-            @Override
-            public void onFailure(@NotNull Call call, @NotNull IOException e) {
-                Log.e("Login", "API Error: " + e.getMessage());
-                runOnUiThread(() -> Toast.makeText(LoginActivity.this, "Network error: " + e.getMessage(), Toast.LENGTH_LONG).show());
-            }
+//    public void logIn(String email, String password) {
+//        String login = "https://hustle-7c68d043.mileswebhosting.com/spacece/spacece_auth/login_action.php";
+//        OkHttpClient client = UsefulFunctions.getOkHttpClient();
+//        RequestBody fromBody = new FormBody.Builder()
+//                .add("email", email)
+//                .add("password", password)
+//                .add("type", USER)
+//                .add("isAPI", "true")
+//                .build();
+//        Request request = new Request.Builder()
+//                .url(login)
+//                .post(fromBody)
+//                .build();
+//
+//        client.newCall(request).enqueue(new Callback() {
+//            @Override
+//            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+//                Log.e("Login", "API Error: " + e.getMessage());
+//                runOnUiThread(() -> Toast.makeText(LoginActivity.this, "Network error: " + e.getMessage(), Toast.LENGTH_LONG).show());
+//            }
+//
+//            @Override
+//            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+//                final String responseData = response.body() != null ? response.body().string() : null;
+//                runOnUiThread(() -> {
+//                    try {
+//                        if (responseData == null || !response.isSuccessful()) {
+//                            Toast.makeText(LoginActivity.this, "Server error: " + response.code(), Toast.LENGTH_SHORT).show();
+//                            return;
+//                        }
+//                        Log.d("Login", "Response: " + responseData);
+//
+//                        String cleanJson = responseData.trim();
+//                        int jsonStart = cleanJson.indexOf("{");
+//                        int jsonEnd = cleanJson.lastIndexOf("}");
+//                        if (jsonStart != -1 && jsonEnd != -1 && jsonEnd > jsonStart) {
+//                            cleanJson = cleanJson.substring(jsonStart, jsonEnd + 1);
+//                        }
+//
+//                        if (!cleanJson.startsWith("{")) {
+//                            Toast.makeText(LoginActivity.this, "Error: Invalid server response", Toast.LENGTH_SHORT).show();
+//                            return;
+//                        }
+//
+//                        JSONObject jsonObject = new JSONObject(cleanJson);
+//                        if(jsonObject.optString("status").equals("error")) {
+//                            et_password.setText("");
+//                            tv_invalid.setVisibility(View.VISIBLE);
+//                            Toast.makeText(LoginActivity.this, jsonObject.optString("message", "Invalid email or password!"), Toast.LENGTH_SHORT).show();
+//                        } else if(jsonObject.optString("status").equals("success")) {
+//                            JSONObject object = jsonObject.optJSONObject("data");
+//                            if (object == null) {
+//                                Toast.makeText(LoginActivity.this, "Invalid response from server", Toast.LENGTH_SHORT).show();
+//                                return;
+//                            }
+//                            tv_invalid.setVisibility(View.INVISIBLE);
+//                            if(object.optString("current_user_type").equals("consultant")){
+//                                userLocalStore.setUserLoggedIn(true, new Account(object.optString("current_user_id"), object.optString("current_user_name"),
+//                                        object.optString("current_user_mob"), object.optString("current_user_type").equals("consultant"),
+//                                        object.optString("current_user_image"), object.optString("consultant_category"), object.optString("consultant_office"),
+//                                        object.optString("consultant_from_time"), object.optString("consultant_to_time"), object.optString("consultant_language"),
+//                                        object.optString("consultant_fee"), object.optString("consultant_qualification")));
+//                            } else {
+//                                userLocalStore.setUserLoggedIn(true, new Account(object.optString("current_user_id"), object.optString("current_user_name"),
+//                                        object.optString("current_user_mob"), object.optString("current_user_type").equals("consultant"),
+//                                        object.optString("current_user_image")));
+//                            }
+//                            MainActivity.ACCOUNT = userLocalStore.getLoggedInAccount();
+//                            Intent goToMainPage = new Intent(getApplicationContext(), MainActivity.class);
+//                            goToMainPage.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+//                            startActivity(goToMainPage);
+//                            finish();
+//                        } else {
+//                            Toast.makeText(LoginActivity.this, "Unexpected response from server", Toast.LENGTH_SHORT).show();
+//                        }
+//                    } catch (JSONException e) {
+//                        Log.e("Login", "JSON Error: " + e.getMessage() + " Response: " + responseData);
+//                        Toast.makeText(LoginActivity.this, "Error parsing server response", Toast.LENGTH_SHORT).show();
+//                    }
+//                });
+//            }
+//        });
+//    }
+private void logIn(String email, String password) {
+    FirebaseAuth auth = FirebaseAuth.getInstance();
 
-            @Override
-            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
-                final String responseData = response.body() != null ? response.body().string() : null;
-                runOnUiThread(() -> {
-                    try {
-                        if (responseData == null || !response.isSuccessful()) {
-                            Toast.makeText(LoginActivity.this, "Server error: " + response.code(), Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        Log.d("Login", "Response: " + responseData);
-                        
-                        String cleanJson = responseData.trim();
-                        int jsonStart = cleanJson.indexOf("{");
-                        int jsonEnd = cleanJson.lastIndexOf("}");
-                        if (jsonStart != -1 && jsonEnd != -1 && jsonEnd > jsonStart) {
-                            cleanJson = cleanJson.substring(jsonStart, jsonEnd + 1);
-                        }
+    auth.signInWithEmailAndPassword(email, password)
+            .addOnSuccessListener(authResult -> {
+                FirebaseUser firebaseUser = authResult.getUser();
+                String userId = firebaseUser.getUid();
 
-                        if (!cleanJson.startsWith("{")) {
-                            Toast.makeText(LoginActivity.this, "Error: Invalid server response", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
+                // Get user data from Firebase Database
+                FirebaseDatabase.getInstance(
+                                //"https://spacece-android-default-rtdb.firebaseio.com/"
+                        "https://spacece-android-485cd-default-rtdb.asia-southeast1.firebasedatabase.app/"
+                        ).getReference("users").child(userId)
+                        .get()
+                        .addOnSuccessListener(snapshot -> {
+                            String name = snapshot.child("name").getValue(String.class);
+                            String userType = snapshot.child("userType")
+                                    .getValue(String.class);
 
-                        JSONObject jsonObject = new JSONObject(cleanJson);
-                        if(jsonObject.optString("status").equals("error")) {
-                            et_password.setText("");
-                            tv_invalid.setVisibility(View.VISIBLE);
-                            Toast.makeText(LoginActivity.this, jsonObject.optString("message", "Invalid email or password!"), Toast.LENGTH_SHORT).show();
-                        } else if(jsonObject.optString("status").equals("success")) {
-                            JSONObject object = jsonObject.optJSONObject("data");
-                            if (object == null) {
-                                Toast.makeText(LoginActivity.this, "Invalid response from server", Toast.LENGTH_SHORT).show();
-                                return;
-                            }
-                            tv_invalid.setVisibility(View.INVISIBLE);
-                            if(object.optString("current_user_type").equals("consultant")){
-                                userLocalStore.setUserLoggedIn(true, new Account(object.optString("current_user_id"), object.optString("current_user_name"),
-                                        object.optString("current_user_mob"), object.optString("current_user_type").equals("consultant"),
-                                        object.optString("current_user_image"), object.optString("consultant_category"), object.optString("consultant_office"),
-                                        object.optString("consultant_from_time"), object.optString("consultant_to_time"), object.optString("consultant_language"),
-                                        object.optString("consultant_fee"), object.optString("consultant_qualification")));
-                            } else {
-                                userLocalStore.setUserLoggedIn(true, new Account(object.optString("current_user_id"), object.optString("current_user_name"),
-                                        object.optString("current_user_mob"), object.optString("current_user_type").equals("consultant"),
-                                        object.optString("current_user_image")));
-                            }
-                            MainActivity.ACCOUNT = userLocalStore.getLoggedInAccount();
-                            Intent goToMainPage = new Intent(getApplicationContext(), MainActivity.class);
-                            goToMainPage.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                            startActivity(goToMainPage);
+                            // Save locally
+                            userLocalStore.setUserLoggedIn(true,
+                                    new Account(userId, name, "", false, ""));
+
+                            // Go to MainActivity
+                            Intent intent = new Intent(
+                                    getApplicationContext(), MainActivity.class);
+                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK |
+                                    Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
                             finish();
-                        } else {
-                            Toast.makeText(LoginActivity.this, "Unexpected response from server", Toast.LENGTH_SHORT).show();
-                        }
-                    } catch (JSONException e) {
-                        Log.e("Login", "JSON Error: " + e.getMessage() + " Response: " + responseData);
-                        Toast.makeText(LoginActivity.this, "Error parsing server response", Toast.LENGTH_SHORT).show();
-                    }
-                });
-            }
-        });
-    }
+                        });
+            })
+            .addOnFailureListener(e -> {
+                tv_invalid.setVisibility(View.VISIBLE);
+                Toast.makeText(LoginActivity.this,
+                        "Invalid email or password",
+                        Toast.LENGTH_SHORT).show();
+            });
+//            .addOnSuccessListener(authResult -> {
+//                // existing success code...
+//            })
+//            .addOnFailureListener(e -> {
+//                b_login.setEnabled(true); // ← Re-enable on failure
+//                tv_invalid.setVisibility(View.VISIBLE);
+//                Toast.makeText(LoginActivity.this,
+//                        "Invalid email or password",
+//                        Toast.LENGTH_SHORT).show();
+//            });
+}
 }

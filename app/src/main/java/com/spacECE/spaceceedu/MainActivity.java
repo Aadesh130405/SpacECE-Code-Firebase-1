@@ -38,6 +38,12 @@ import com.spacECE.spaceceedu.Authentication.LoginActivity;
 import com.spacECE.spaceceedu.Authentication.UserLocalStore;
 import com.spacECE.spaceceedu.Location.LocationService;
 import com.spacECE.spaceceedu.Utils.UsefulFunctions;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
+import java.util.HashMap;
 
 import com.squareup.picasso.Picasso;
 import org.json.JSONObject;
@@ -111,7 +117,43 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
 
         setContentView(R.layout.activity_main);
+        FirebaseAuth.getInstance().addAuthStateListener(firebaseAuth -> {
+            FirebaseUser user = firebaseAuth.getCurrentUser();
+            if (user != null) {
+                // User logged in - now access database
+                FirebaseDatabase database = FirebaseDatabase.getInstance(
+                        "https://spacece-android-485cd-default-rtdb.asia-southeast1.firebasedatabase.app/"
+                );
+                DatabaseReference ref = database.getReference("users")
+                        .child(user.getUid());
 
+                HashMap<String, Object> userData = new HashMap<>();
+                userData.put("lastLogin", System.currentTimeMillis());
+
+                ref.updateChildren(userData)
+                        .addOnSuccessListener(aVoid ->
+                                Log.d("FirebaseTest", "Database write successful!"))
+                        .addOnFailureListener(e ->
+                                Log.e("FirebaseTest", "Database error: " + e.getMessage()));
+            }
+        });
+        FirebaseDatabase database = FirebaseDatabase.getInstance();
+        DatabaseReference ref = database.getReference("test");
+
+        ref.setValue("Connected!")
+                .addOnSuccessListener(aVoid ->
+                        Log.d("Firebase", "Firebase Working!"))
+                .addOnFailureListener(e ->
+                        Log.e("Firebase", "Error: " + e.getMessage()));
+//        FirebaseDatabase database = FirebaseDatabase.getInstance(
+//                //"https://spacece-android-default-rtdb.firebaseio.com/"
+//        );
+//        DatabaseReference ref = database.getReference("test");
+//        ref.setValue("Connected!")
+//                .addOnSuccessListener(aVoid ->
+//                        Log.d("FirebaseTest", "Firebase Working!"))
+//                .addOnFailureListener(e ->
+//                        Log.e("FirebaseTest", "Error: " + e.getMessage()));
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
 
         userLocalStore = new UserLocalStore(getApplicationContext());

@@ -1,37 +1,45 @@
 {
   "project_info": {
-    "project_number": "144318608772",
-    "firebase_url": "https://spacecemobileapp-default-rtdb.asia-southeast1.firebasedatabase.app",
-    "project_id": "spacecemobileapp",
-    "storage_bucket": "spacecemobileapp.appspot.com"
+    "project_number": "357468637662",
+    "project_id": "spacece-android-485cd",
+    "storage_bucket": "spacece-android-485cd.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:144318608772:android:eb71072c844942949719d1",
+        "mobilesdk_app_id": "1:357468637662:android:b886f23df65e4e2837b54f",
         "android_client_info": {
-          "package_name": "com.spacECE.spaceceedu"
+          "package_name": "com.spacECE.milestonetracker"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "144318608772-lnmrm3l9acninha12ultd7gjslrq0tdm.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBnL0OvJPM8kE2i2S3_ezGa_v36HNIsf_Q"
+          "current_key": "AIzaSyCBXe5XsAgOcP2-KVXFYAV9Buv8e1xh2OQ"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "144318608772-lnmrm3l9acninha12ultd7gjslrq0tdm.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:357468637662:android:3721d21f3baba95c37b54f",
+        "android_client_info": {
+          "package_name": "com.spacECE.spaceceedu"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCBXe5XsAgOcP2-KVXFYAV9Buv8e1xh2OQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
         }
       }
     }
